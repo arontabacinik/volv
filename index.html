@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volv — Self-Custody Wallet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0a0a0a;
+    --surface:  #141414;
+    --border:   #222222;
+    --accent:   #c8f5c4;
+    --accent-dim: #8fcf8b;
+    --accent-muted: rgba(200,245,196,0.08);
+    --text:     #f0f0f0;
+    --text-2:   #888888;
+    --text-3:   #444444;
+    --red:      #ff6b6b;
+    --mono: 'Courier New', Courier, monospace;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: var(--mono); min-height: 100vh; }
+
+  /* Nav */
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 40px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(10,10,10,0.9);
+    backdrop-filter: blur(12px); z-index: 100;
+  }
+  .logo { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+  .nav-badge {
+    font-size: 10px; color: var(--accent-dim); border: 1px solid rgba(200,245,196,0.22);
+    background: var(--accent-muted); padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px;
+  }
+  .nav-cta {
+    font-size: 11px; color: var(--bg); background: var(--accent); border: none;
+    padding: 8px 20px; border-radius: 6px; cursor: pointer; font-family: var(--mono);
+    font-weight: 700; letter-spacing: 0.5px; text-decoration: none;
+  }
+
+  /* Hero */
+  .hero {
+    max-width: 640px; margin: 0 auto; padding: 100px 40px 80px;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 10px; color: var(--accent-dim); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .hero-title {
+    font-size: clamp(32px, 6vw, 56px); font-weight: 700; line-height: 1.1;
+    color: var(--text); margin-bottom: 20px;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-subtitle {
+    font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 40px;
+  }
+
+  /* Waitlist form */
+  .waitlist { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .waitlist input {
+    font-family: var(--mono); font-size: 13px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; width: 260px; outline: none;
+  }
+  .waitlist input::placeholder { color: var(--text-3); }
+  .waitlist input:focus { border-color: rgba(200,245,196,0.4); }
+  .waitlist button {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: var(--bg); background: var(--accent); border: none;
+    border-radius: 8px; padding: 12px 24px; cursor: pointer; letter-spacing: 0.5px;
+  }
+  .waitlist button:hover { background: var(--accent-dim); }
+  .waitlist-note { font-size: 10px; color: var(--text-3); margin-top: 12px; }
+
+  /* Section */
+  section { max-width: 880px; margin: 0 auto; padding: 80px 40px; }
+  .section-label {
+    font-size: 9px; letter-spacing: 2px; color: var(--text-3);
+    text-transform: uppercase; margin-bottom: 40px;
+  }
+
+  /* Feature grid */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px;
+  }
+  .feature-icon { font-size: 24px; margin-bottom: 14px; }
+  .feature-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .feature-desc  { font-size: 12px; color: var(--text-2); line-height: 1.7; }
+  .feature-tag   {
+    display: inline-block; margin-top: 12px; font-size: 9px;
+    color: var(--accent-dim); border: 1px solid rgba(200,245,196,0.22);
+    background: var(--accent-muted); padding: 3px 8px; border-radius: 10px; letter-spacing: 0.5px;
+  }
+
+  /* How it works */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step  { display: flex; gap: 24px; padding: 24px 0; border-top: 1px solid var(--border); }
+  .step-num { font-size: 11px; color: var(--text-3); width: 24px; flex-shrink: 0; padding-top: 2px; }
+  .step-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .step-desc  { font-size: 12px; color: var(--text-2); line-height: 1.7; }
+
+  /* Security */
+  .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px) { .security-grid { grid-template-columns: 1fr; } }
+  .security-item { display: flex; gap: 12px; align-items: flex-start; }
+  .security-check { color: var(--accent); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .security-text  { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+  .security-text strong { color: var(--text); }
+
+  /* Tech stack */
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stack-item {
+    font-size: 11px; color: var(--text-2); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border); padding: 32px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-3);
+    max-width: 100%;
+  }
+  footer a { color: var(--text-3); text-decoration: none; }
+  footer a:hover { color: var(--accent-dim); }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">VOLV</span>
+  <span class="nav-badge">self-custody</span>
+  <a class="nav-cta" href="#waitlist">Join waitlist</a>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">Self-Custody Wallet · iOS + Android</p>
+  <h1 class="hero-title">Your keys.<br><span>Your crypto.</span></h1>
+  <p class="hero-subtitle">
+    Volv is a non-custodial wallet that signs transactions with Face ID.
+    Your seed phrase never leaves your device. No cloud. No server. No middleman.
+  </p>
+
+  <div class="waitlist" id="waitlist">
+    <input type="email" placeholder="your@email.com" id="email-input">
+    <button onclick="joinWaitlist()">Get early access</button>
+  </div>
+  <p class="waitlist-note" id="waitlist-msg">No spam. We'll email when we launch.</p>
+</div>
+
+<hr class="divider">
+
+<section>
+  <p class="section-label">Features</p>
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <div class="feature-title">Face ID key protection</div>
+      <div class="feature-desc">Your seed phrase is stored in the iOS Keychain behind Face ID. Every signature requires biometric authentication.</div>
+      <span class="feature-tag">Phase 1 · Live</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⛓</div>
+      <div class="feature-title">Ethereum + Polygon</div>
+      <div class="feature-desc">ETH, MATIC, USDC, USDT, and ERC-20 tokens. Real balances from public RPCs — no API key needed.</div>
+      <span class="feature-tag">Phase 1 · Live</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⇄</div>
+      <div class="feature-title">Real swaps via 1inch</div>
+      <div class="feature-desc">Best-price aggregation across all major DEXs. Client-side signing, slippage control, gas speed selector.</div>
+      <span class="feature-tag">Phase 2</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">AI transaction explainer</div>
+      <div class="feature-desc">Before you sign, Claude decodes the calldata in plain language. Know exactly what you're approving.</div>
+      <span class="feature-tag">Phase 3 · Moat</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡</div>
+      <div class="feature-title">GoPlus risk scoring</div>
+      <div class="feature-desc">Every destination address is checked against GoPlus Security's database of scam and phishing contracts.</div>
+      <span class="feature-tag">Phase 3</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <div class="feature-title">Portfolio analytics</div>
+      <div class="feature-desc">Net worth over time, P&L by period, asset allocation. Stored locally — no backend, no tracking.</div>
+      <span class="feature-tag">Phase 3</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <p class="section-label">How it works</p>
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">01</span>
+      <div>
+        <div class="step-title">Create or import a wallet</div>
+        <div class="step-desc">Volv generates a BIP-39 seed phrase and derives HD wallet keys for each chain. Import your existing 12-word phrase at any time.</div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-num">02</span>
+      <div>
+        <div class="step-title">Seed phrase locked behind Face ID</div>
+        <div class="step-desc">The mnemonic is encrypted and stored in the iOS Keychain with <code>kSecAccessControlBiometryCurrentSet</code>. It never touches a server, iCloud, or any backup.</div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-num">03</span>
+      <div>
+        <div class="step-title">Every signature requires your face</div>
+        <div class="step-desc">When you send, swap, or approve a contract, Face ID unlocks the mnemonic. The private key is derived in-memory, used to sign, then garbage-collected.</div>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-num">04</span>
+      <div>
+        <div class="step-title">AI explains what you're signing</div>
+        <div class="step-desc">Volv decodes the transaction calldata and shows you in plain language what the contract is doing before you authenticate.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <p class="section-label">Security model</p>
+  <div class="security-grid">
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>No cloud backup</strong> — WHEN_PASSCODE_SET_THIS_DEVICE_ONLY flag prevents iCloud sync</span>
+    </div>
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>Key stays in RAM</strong> — private key derived per-transaction, never written to disk</span>
+    </div>
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>Face ID enrollment lock</strong> — BiometryCurrentSet invalidates key if Face ID is re-enrolled</span>
+    </div>
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>No analytics</strong> — zero telemetry, no tracking, no backend</span>
+    </div>
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>Open source</strong> — full audit trail, no hidden logic</span>
+    </div>
+    <div class="security-item">
+      <span class="security-check">✓</span>
+      <span class="security-text"><strong>GoPlus risk check</strong> — every address checked before you sign</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <p class="section-label">Tech stack</p>
+  <div class="stack">
+    <span class="stack-item">React Native</span>
+    <span class="stack-item">Expo</span>
+    <span class="stack-item">ethers.js v6</span>
+    <span class="stack-item">iOS Keychain</span>
+    <span class="stack-item">Android Keystore</span>
+    <span class="stack-item">1inch v6</span>
+    <span class="stack-item">Claude AI</span>
+    <span class="stack-item">GoPlus Security</span>
+    <span class="stack-item">CoinGecko</span>
+    <span class="stack-item">Etherscan</span>
+    <span class="stack-item">BIP-39 / BIP-44</span>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Volv · São Paulo, BR</span>
+  <span>
+    <a href="#">Privacy</a> &nbsp;·&nbsp;
+    <a href="#">GitHub</a> &nbsp;·&nbsp;
+    <a href="#">Security</a>
+  </span>
+</footer>
+
+<script>
+function joinWaitlist() {
+  const email = document.getElementById('email-input').value.trim();
+  const msg   = document.getElementById('waitlist-msg');
+  if (!email || !email.includes('@')) {
+    msg.style.color = '#ff6b6b';
+    msg.textContent = 'Enter a valid email address.';
+    return;
+  }
+  msg.style.color = '#c8f5c4';
+  msg.textContent = '✓ You\'re on the list. We\'ll be in touch.';
+  document.getElementById('email-input').value = '';
+  // TODO: POST to your waitlist endpoint (Typeform / Mailchimp / Supabase)
+}
+</script>
+</body>
+</html>
